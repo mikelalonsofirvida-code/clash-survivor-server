@@ -592,7 +592,7 @@
           <div class="text-center">
             <div class="text-4xl mb-1">👑</div>
             <h2 class="font-cr text-2xl sm:text-3xl text-amber-300">CUENTA DE JUGADOR</h2>
-            <p class="text-xs text-sky-200 mt-1">Inicia sesión o regístrate con usuario y contraseña. Tu progreso y récords se guardan en la nube.</p>
+            <p class="text-xs text-sky-200 mt-1">Inicia sesión o regístrate con usuario y contraseña. Tu progreso se guarda en este dispositivo.</p>
           </div>
 
           <div class="flex items-center gap-2">
@@ -3469,7 +3469,7 @@
         try {
           // GitHub Pages no ejecuta el servidor API: en ese alojamiento usamos
           // las cuentas locales ya soportadas por el guardado del propio juego.
-          const localOnlyAuth = location.hostname.endsWith('github.io') || location.protocol === 'file:';
+          const localOnlyAuth = location.protocol === 'file:' || !location.hostname.endsWith('onrender.com');
           if (localOnlyAuth) {
             if (authMode === 'register') {
               if (legacy && legacy.isRegistered) throw new Error('Ese nombre de usuario ya está registrado en este navegador.');
