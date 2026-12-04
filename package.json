@@ -1,10 +1,10 @@
 {
-  "name": "clash-survivor-server",
-  "version": "1.0.0",
+  "name": "clash-survivor",
+  "version": "2.0.0",
   "private": true,
-  "description": "Servidor base de salas privadas para Clash Survivor",
+  "description": "Clash Survivor: juego web, cuentas persistentes, ranking y salas WebSocket",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" },
-  "dependencies": { "ws": "^8.18.0" }
+  "engines": { "node": ">=20" },
+  "dependencies": { "bcryptjs": "^2.4.3", "pg": "^8.13.1", "ws": "^8.18.0" }
 }

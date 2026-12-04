@@ -1,0 +1,24 @@
+databases:
+  - name: clash-survivor-db
+    plan: basic-256mb
+    databaseName: clash_survivor
+    user: clash_survivor
+
+services:
+  - type: web
+    name: clash-survivor
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: clash-survivor-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
