@@ -5311,7 +5311,7 @@
         }
 
         if (r.hp < r.maxHp && r.hp > 0) {
-          r.hp = Math.min(r.maxHp, r.hp + (10 + r.maxHp * (r.perkRegen || 0) * 0.35 + (r.flatPerkRegen || 0)) * dt);
+          r.hp = Math.min(r.maxHp, r.hp + ((r.regen || 0) + r.maxHp * (r.perkRegen || 0) * 0.35 + (r.flatPerkRegen || 0)) * dt);
         }
         if (r.healCooldown > 0) r.healCooldown = Math.max(0, r.healCooldown - dt);
         if ((r.poisonTimer || 0) > 0) {
