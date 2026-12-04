@@ -3467,6 +3467,38 @@
         const button = $('btn-login-confirm');
         if (button) button.disabled = true;
         try {
+          // GitHub Pages no ejecuta el servidor API: en ese alojamiento usamos
+          // las cuentas locales ya soportadas por el guardado del propio juego.
+          const localOnlyAuth = location.hostname.endsWith('github.io') || location.protocol === 'file:';
+          if (localOnlyAuth) {
+            if (authMode === 'register') {
+              if (legacy && legacy.isRegistered) throw new Error('Ese nombre de usuario ya está registrado en este navegador.');
+              save = localMatch ? { ...localMatch } : createFreshSave(cleanUser, '', true);
+              save.profileName = cleanUser;
+              save.passwordHash = hashPasswordSimple(cleanUser, pass);
+              save.isRegistered = true;
+              db.profiles[cleanUser] = save;
+            } else {
+              if (!legacy || !legacy.isRegistered) throw new Error('No existe una cuenta con ese nombre en este navegador. Regístrate primero.');
+              if (legacy.passwordHash !== hashPasswordSimple(cleanUser, pass)) throw new Error('La contraseña no es correcta.');
+              save = { ...legacy };
+              save.profileName = cleanUser;
+              save.isRegistered = true;
+              db.profiles[cleanUser] = save;
+            }
+            serverToken = '';
+            localStorage.removeItem(SERVER_TOKEN_KEY);
+            db.active = cleanUser;
+            persistDB();
+            refreshContinueButton();
+            $('modal-login').classList.add('hidden');
+            SoundFX.play(authMode === 'register' ? 'levelup' : 'pickup');
+            if (activeScreen === 'menu') renderMenuPreview();
+            if (activeScreen === 'cards') renderCardsGrid();
+            if (activeScreen === 'shop') renderShop();
+            showToast(authMode === 'register' ? '¡Cuenta creada! El progreso se guarda en este navegador.' : '¡Sesión iniciada! Progreso local cargado.');
+            return;
+          }
           let result;
           if (authMode === 'register') {
             const importSave = localMatch || (legacy && legacy.isRegistered ? legacy : null) || createFreshSave(cleanUser, '', true);
@@ -3475,7 +3507,6 @@
             try {
               result = await serverRequest('/auth/login', { method:'POST', body:JSON.stringify({ username:cleanUser, password:pass }) });
             } catch (loginError) {
-              // Migración de cuentas antiguas que solo existían en el almacenamiento local.
               const oldHash = hashPasswordSimple(cleanUser, pass);
               if (legacy && legacy.isRegistered && legacy.passwordHash === oldHash) {
                 result = await serverRequest('/auth/migrate', { method:'POST', body:JSON.stringify({ username:cleanUser, password:pass, saveData:legacy }) });
