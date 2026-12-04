@@ -3464,7 +3464,7 @@
         const localMatch = Object.values(db.profiles || {}).find(acc => (acc.profileName || '').toLowerCase() === cleanUser.toLowerCase());
         const cloudMatch = Object.values(cloudAccounts).find(acc => (acc.profileName || '').toLowerCase() === cleanUser.toLowerCase());
         const legacy = cloudMatch || localMatch;
-        const button = $('btn-auth-submit');
+        const button = $('btn-login-confirm');
         if (button) button.disabled = true;
         try {
           let result;
